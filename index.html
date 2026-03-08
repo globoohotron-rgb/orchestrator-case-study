@@ -1,0 +1,1241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous AI Orchestrator — Case Study</title>
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface-2: #1a1a27;
+            --border: #2a2a3a;
+            --text: #e4e4ef;
+            --text-muted: #8888a0;
+            --accent: #6c63ff;
+            --accent-light: #8b83ff;
+            --green: #22c55e;
+            --orange: #f59e0b;
+            --red: #ef4444;
+            --blue: #3b82f6;
+            --purple: #a855f7;
+            --teal: #14b8a6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* === Hero === */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(ellipse at center, rgba(108, 99, 255, 0.08) 0%, transparent 60%);
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 0.4rem 1.2rem;
+            background: rgba(108, 99, 255, 0.15);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+            border-radius: 100px;
+            font-size: 0.85rem;
+            color: var(--accent-light);
+            letter-spacing: 0.05em;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            position: relative;
+            background: linear-gradient(135deg, #fff 0%, #c4c0ff 50%, #6c63ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 640px;
+            position: relative;
+            margin-bottom: 3rem;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 3rem;
+            flex-wrap: wrap;
+            justify-content: center;
+            position: relative;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-light);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        /* === Sections === */
+        section {
+            padding: 6rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            display: inline-block;
+            padding: 0.3rem 0.8rem;
+            background: rgba(108, 99, 255, 0.1);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: var(--accent-light);
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 1rem;
+        }
+
+        h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text);
+        }
+
+        .lead {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+
+        /* === Problem / Solution / Result === */
+        .psr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .psr-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .psr-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+        }
+
+        .psr-card.problem::before { background: var(--red); }
+        .psr-card.solution::before { background: var(--accent); }
+        .psr-card.result::before { background: var(--green); }
+
+        .psr-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .problem .psr-icon { background: rgba(239, 68, 68, 0.15); }
+        .solution .psr-icon { background: rgba(108, 99, 255, 0.15); }
+        .result .psr-icon { background: rgba(34, 197, 94, 0.15); }
+
+        .psr-card h3 { margin-bottom: 0.8rem; }
+
+        .psr-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .psr-card ul {
+            list-style: none;
+            margin-top: 1rem;
+        }
+
+        .psr-card li {
+            padding: 0.4rem 0;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+
+        .psr-card li::before {
+            content: '→';
+            color: var(--accent-light);
+            flex-shrink: 0;
+        }
+
+        /* === Architecture === */
+        .arch-diagram {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 3rem 2rem;
+            margin: 3rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .arch-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-bottom: 3rem;
+        }
+
+        .phase-box {
+            padding: 1rem 1.2rem;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 130px;
+            transition: transform 0.2s;
+        }
+
+        .phase-box:hover { transform: translateY(-2px); }
+
+        .phase-box .emoji { font-size: 1.5rem; display: block; margin-bottom: 0.3rem; }
+        .phase-box .name { font-weight: 600; font-size: 0.9rem; display: block; }
+        .phase-box .steps { font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.2rem; }
+
+        .phase-discovery { background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.25); }
+        .phase-foundation { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.25); }
+        .phase-development { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.25); }
+        .phase-validation { background: rgba(168, 85, 247, 0.12); border: 1px solid rgba(168, 85, 247, 0.25); }
+        .phase-security { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.25); }
+        .phase-exit { background: rgba(20, 184, 166, 0.12); border: 1px solid rgba(20, 184, 166, 0.25); }
+
+        .arrow {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+        }
+
+        .loop-badge {
+            display: block;
+            font-size: 0.65rem;
+            color: var(--orange);
+            margin-top: 0.2rem;
+        }
+
+        /* === Quality Grid === */
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .quality-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .quality-card .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+        }
+
+        .badge-prevent { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+        .badge-stop { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .badge-audit { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .badge-decide { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
+
+        .quality-card p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .quality-detail {
+            background: var(--surface-2);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.8;
+        }
+
+        .quality-detail .highlight { color: var(--accent-light); }
+        .quality-detail .green { color: var(--green); }
+        .quality-detail .red { color: var(--red); }
+
+        /* === Daemon Section === */
+        .daemon-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .df-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+        }
+
+        .df-item .icon {
+            font-size: 1.3rem;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .df-item h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .df-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* === Numbers === */
+        .numbers-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin: 3rem 0;
+        }
+
+        .num-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem 2rem;
+            text-align: center;
+        }
+
+        .num-item .value {
+            font-size: 2rem;
+            font-weight: 800;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .num-item .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .v-accent { color: var(--accent-light); }
+        .v-green { color: var(--green); }
+        .v-orange { color: var(--orange); }
+        .v-blue { color: var(--blue); }
+        .v-red { color: var(--red); }
+
+        /* === Proof === */
+        .proof-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 3rem;
+            margin-top: 2rem;
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .proof-text { flex: 1; min-width: 300px; }
+        .proof-text h3 { font-size: 1.6rem; }
+        .proof-text p { color: var(--text-muted); margin-top: 0.8rem; font-size: 0.95rem; }
+
+        .proof-stack {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 1.2rem;
+        }
+
+        .tech-tag {
+            padding: 0.3rem 0.8rem;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .proof-metric {
+            text-align: center;
+            padding: 2rem;
+            background: rgba(108, 99, 255, 0.06);
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            border-radius: 12px;
+            min-width: 180px;
+        }
+
+        .proof-metric .big {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--accent-light);
+            display: block;
+            line-height: 1;
+        }
+
+        .proof-metric .unit {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 0.5rem;
+        }
+
+        .proof-metric .desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        /* === Innovations === */
+        .decisions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .decision-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem 2.5rem;
+            transition: border-color 0.2s;
+        }
+
+        .decision-card:hover {
+            border-color: rgba(108, 99, 255, 0.3);
+        }
+
+        .decision-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .decision-number {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--accent);
+            opacity: 0.4;
+            min-width: 40px;
+        }
+
+        .decision-tags {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .tag {
+            padding: 0.2rem 0.7rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .tag-stability { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+        .tag-loop { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .tag-safety { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+        .tag-quality { background: rgba(168, 85, 247, 0.15); color: var(--purple); }
+        .tag-convergence { background: rgba(20, 184, 166, 0.15); color: var(--teal); }
+        .tag-accuracy { background: rgba(59, 130, 246, 0.15); color: var(--blue); }
+        .tag-resilience { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+        .tag-intelligence { background: rgba(245, 158, 11, 0.15); color: var(--orange); }
+        .tag-architecture { background: rgba(108, 99, 255, 0.15); color: var(--accent-light); }
+        .tag-automation { background: rgba(20, 184, 166, 0.15); color: var(--teal); }
+
+        .decision-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .decision-body {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .decision-problem, .decision-solution, .decision-result {
+            padding: 1rem;
+            border-radius: 8px;
+            background: var(--surface-2);
+        }
+
+        .label-mini {
+            display: inline-block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+
+        .decision-problem .label-mini { color: var(--red); }
+        .decision-solution .label-mini { color: var(--accent-light); }
+        .decision-result .label-mini { color: var(--green); }
+
+        .decision-body p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .decision-body code {
+            background: rgba(108, 99, 255, 0.1);
+            padding: 0.15rem 0.4rem;
+            border-radius: 3px;
+            font-size: 0.8rem;
+            color: var(--accent-light);
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+        }
+
+        @media (max-width: 900px) {
+            .decision-body {
+                grid-template-columns: 1fr;
+            }
+            .decision-card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* === CTA === */
+        .cta {
+            text-align: center;
+            padding: 8rem 2rem;
+        }
+
+        .cta h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .cta-btn {
+            display: inline-block;
+            padding: 1rem 2.5rem;
+            background: var(--accent);
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.2s;
+        }
+
+        .cta-btn:hover {
+            background: var(--accent-light);
+            transform: translateY(-1px);
+        }
+
+        /* === Footer === */
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* === Responsive === */
+        @media (max-width: 768px) {
+            .hero-stats { gap: 1.5rem; }
+            .proof-card { flex-direction: column; padding: 2rem; }
+            .innovation-item { flex-direction: column; gap: 0.5rem; }
+            section { padding: 4rem 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Hero -->
+<header class="hero">
+    <span class="hero-badge">Open Source · TypeScript · Zero Dependencies</span>
+    <h1>Autonomous AI<br>Product Orchestrator</h1>
+    <p>A state machine that turns AI coding agents into disciplined engineering teams. 6 phases, 34 steps, 3 quality systems — zero babysitting.</p>
+    <div class="hero-stats">
+        <div class="stat">
+            <span class="stat-number">34</span>
+            <span class="stat-label">Lifecycle Steps</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">31</span>
+            <span class="stat-label">Censure Rules</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">0</span>
+            <span class="stat-label">NPM Dependencies</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number">74</span>
+            <span class="stat-label">Source Files</span>
+        </div>
+    </div>
+</header>
+
+<!-- Problem / Solution / Result -->
+<section>
+    <span class="section-label">The Story</span>
+    <h2>Why This Exists</h2>
+    <p class="lead">AI coding agents are powerful but undisciplined. Without structure, they hallucinate architecture, skip testing, and produce code that looks right but falls apart under real use.</p>
+
+    <div class="psr-grid">
+        <div class="psr-card problem">
+            <div class="psr-icon">⚠️</div>
+            <h3>The Problem</h3>
+            <p>AI agents operating without constraints produce unpredictable results:</p>
+            <ul>
+                <li>Hallucinated architectures that contradict requirements</li>
+                <li>Skipped security patterns and edge cases</li>
+                <li>No visible progress — you can't tell if it's stuck or working</li>
+                <li>Context window overflow kills multi-day projects</li>
+                <li>No learning — same mistakes every session</li>
+            </ul>
+        </div>
+
+        <div class="psr-card solution">
+            <div class="psr-icon">⚙️</div>
+            <h3>The Solution</h3>
+            <p>A structured state machine that enforces engineering discipline:</p>
+            <ul>
+                <li>Every step has preconditions (POKA-YOKE) — can't skip ahead</li>
+                <li>Stop-the-line mechanism (JIDOKA) halts on critical failures</li>
+                <li>31-rule censure system validates plans before code is written</li>
+                <li>File-based state survives any crash or context reset</li>
+                <li>Metrics track every decision for continuous improvement</li>
+            </ul>
+        </div>
+
+        <div class="psr-card result">
+            <div class="psr-icon">✅</div>
+            <h3>The Result</h3>
+            <p>Autonomous product development with production-grade output:</p>
+            <ul>
+                <li>Full SaaS platform built in 12 hours autonomously</li>
+                <li>Structured phases prevent architectural drift</li>
+                <li>Quality gates catch issues before they compound</li>
+                <li>Daemon monitors progress — no human oversight needed</li>
+                <li>Every cycle produces measurable, trackable improvement</li>
+            </ul>
+        </div>
+    </div>
+</section>
+
+<!-- Architecture -->
+<section>
+    <span class="section-label">Architecture</span>
+    <h2>6-Phase Lifecycle</h2>
+    <p class="lead">The orchestrator guides AI through a complete product development lifecycle. Each phase contains defined steps with explicit entry conditions and exit criteria.</p>
+
+    <div class="arch-diagram">
+        <div class="arch-flow">
+            <div class="phase-box phase-discovery">
+                <span class="emoji">🔍</span>
+                <span class="name">Discovery</span>
+                <span class="steps">L1 → L7 · 7 steps</span>
+            </div>
+            <span class="arrow">→</span>
+            <div class="phase-box phase-foundation">
+                <span class="emoji">📐</span>
+                <span class="name">Foundation</span>
+                <span class="steps">L8 → GATE1 · 7 steps</span>
+            </div>
+            <span class="arrow">→</span>
+            <div class="phase-box phase-development">
+                <span class="emoji">⚙️</span>
+                <span class="name">Development</span>
+                <span class="steps">D1 → D9 · 9 steps</span>
+                <span class="loop-badge">↻ iterative cycles</span>
+            </div>
+            <span class="arrow">→</span>
+            <div class="phase-box phase-validation">
+                <span class="emoji">✅</span>
+                <span class="name">Validation</span>
+                <span class="steps">V0 → V3 · 5 steps</span>
+            </div>
+            <span class="arrow">→</span>
+            <div class="phase-box phase-security">
+                <span class="emoji">🔒</span>
+                <span class="name">Security</span>
+                <span class="steps">S1 → S5 · 5 steps</span>
+                <span class="loop-badge">↻ fix cycles</span>
+            </div>
+            <span class="arrow">→</span>
+            <div class="phase-box phase-exit">
+                <span class="emoji">🏁</span>
+                <span class="name">Exit</span>
+                <span class="steps">E1 → E2 · 2 steps</span>
+            </div>
+        </div>
+
+        <div class="numbers-bar">
+            <div class="num-item">
+                <span class="value v-blue">7</span>
+                <span class="label">Precondition Types</span>
+            </div>
+            <div class="num-item">
+                <span class="value v-red">5</span>
+                <span class="label">JIDOKA Stop Criteria</span>
+            </div>
+            <div class="num-item">
+                <span class="value v-orange">31</span>
+                <span class="label">Censure Rules</span>
+            </div>
+            <div class="num-item">
+                <span class="value v-green">7</span>
+                <span class="label">Metric Event Types</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Quality Systems -->
+<section>
+    <span class="section-label">Quality Control</span>
+    <h2>Three Independent Safety Nets</h2>
+    <p class="lead">Inspired by Toyota Production System. Each mechanism operates independently — a failure in one doesn't compromise the others.</p>
+
+    <div class="quality-grid">
+        <div class="quality-card">
+            <span class="badge badge-prevent">Prevention</span>
+            <h3>POKA-YOKE</h3>
+            <p>Every step has preconditions that must pass before execution begins. Prevents the AI from operating on incorrect assumptions.</p>
+            <div class="quality-detail">
+                <span class="highlight">file_exists</span> — check artifact files<br>
+                <span class="highlight">dir_empty</span> — clean workspace<br>
+                <span class="highlight">artifact_registered</span> — state tracks it<br>
+                <span class="highlight">step_completed</span> — prerequisites done<br>
+                <span class="highlight">state_field</span> — values match expected<br>
+                <span class="green">→ 7 check types total</span>
+            </div>
+        </div>
+
+        <div class="quality-card">
+            <span class="badge badge-stop">Stop-the-Line</span>
+            <h3>JIDOKA</h3>
+            <p>Halts all work immediately when critical issues are detected during task execution. No questions asked.</p>
+            <div class="quality-detail">
+                <span class="red">J1</span> — Output blocks downstream tasks<br>
+                <span class="red">J2</span> — Contradicts product specification<br>
+                <span class="red">J3</span> — Data/security integrity risk<br>
+                <span class="red">J4</span> — 3+ failures, same root cause<br>
+                <span class="red">J5</span> — Contradicts plan or standards
+            </div>
+        </div>
+
+        <div class="quality-card">
+            <span class="badge badge-audit">Audit</span>
+            <h3>Technical Censure</h3>
+            <p>31 rules across 5 categories validate every plan and task before code is written. Includes sycophancy protection.</p>
+            <div class="quality-detail">
+                <span class="highlight">Architecture</span> — structural rules<br>
+                <span class="highlight">Security</span> — vulnerability prevention<br>
+                <span class="highlight">Persistence</span> — data integrity rules<br>
+                <span class="highlight">Testing</span> — coverage requirements<br>
+                <span class="highlight">B2B Readiness</span> — production standards<br>
+                <span class="green">→ Anti-sycophancy: re-check on all-PASS</span>
+            </div>
+        </div>
+
+        <div class="quality-card">
+            <span class="badge badge-decide">Automation</span>
+            <h3>Auto-Gate</h3>
+            <p>Cycle-phase-aware decisions. The system adapts thresholds based on how many development cycles have elapsed.</p>
+            <div class="quality-detail">
+                <span class="highlight">Early</span> (1-3 cycles): 90% to validate<br>
+                <span class="highlight">Mid</span> (4-6 cycles): 80% to validate<br>
+                <span class="highlight">Late</span> (7+ cycles): 75% to validate<br>
+                Max 15 dev cycles · Max 3 security cycles<br>
+                <span class="green">→ Stagnation detection built-in</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Daemon -->
+<section>
+    <span class="section-label">Autonomous Operation</span>
+    <h2>Daemon System</h2>
+    <p class="lead">A background process that watches for file changes, classifies events, and drives the state machine forward — without any human polling or intervention.</p>
+
+    <div class="daemon-features">
+        <div class="df-item">
+            <span class="icon">👁️</span>
+            <h4>Artifact Watcher</h4>
+            <p>Native fs.watch with recursive directory monitoring. 2-second debounce. Classifies 5 event types.</p>
+        </div>
+        <div class="df-item">
+            <span class="icon">⚡</span>
+            <h4>Trigger Engine</h4>
+            <p>Maps file events to orchestrator commands. Hardened gate decision parser with validation whitelist.</p>
+        </div>
+        <div class="df-item">
+            <span class="icon">🔄</span>
+            <h4>Retry Controller</h4>
+            <p>Auto-retries failed actions up to 3x. Creates issue on persistent failure. Escalates to JIDOKA if needed.</p>
+        </div>
+        <div class="df-item">
+            <span class="icon">⏱️</span>
+            <h4>Timeout Monitor</h4>
+            <p>Per-step-type timeouts. Code: 30min. Audit: 15min. Gate: 60min. Absolute limit: 120min → JIDOKA STOP.</p>
+        </div>
+        <div class="df-item">
+            <span class="icon">🔒</span>
+            <h4>Lock Files</h4>
+            <p>Prevents race conditions between daemon writes and external events. Self-aware event filtering.</p>
+        </div>
+        <div class="df-item">
+            <span class="icon">📊</span>
+            <h4>Step Watchdog</h4>
+            <p>Detects anomalies when step duration exceeds 10x normal. Triggers investigation before full timeout.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Engineering Decisions -->
+<section>
+    <span class="section-label">Engineering Thinking</span>
+    <h2>Problems Encountered → Decisions Made</h2>
+    <p class="lead">Every mechanism exists because a real problem was hit. Here's how the problems were identified and solved.</p>
+
+    <div class="decisions-list">
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">01</span>
+                <div class="decision-tags">
+                    <span class="tag tag-stability">Stability</span>
+                </div>
+            </div>
+            <h3>State Corruption Kills Everything</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p><code>state.json</code> is the single source of truth. A crash mid-write corrupts it — the entire system bricks, all progress lost, the agent can't even know where it was.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Auto-backup (<code>.bak</code>) before every write. 3-tier recovery: main → backup → escalation. Structural validation (<code>isValidState()</code>) rejects half-written JSON by checking required fields + valid enum values.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Single-failure recovery with zero dependencies. Corrupted state = auto-recovery from backup. Invalid fields = rejected before they cause silent downstream failures.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">02</span>
+                <div class="decision-tags">
+                    <span class="tag tag-loop">Loop Prevention</span>
+                </div>
+            </div>
+            <h3>Daemon Creates Infinite Feedback Loops</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Daemon runs <code>complete</code> → writes state.json → watcher sees change → fires <code>reload_state</code> → daemon writes again → infinite loop. Also: single file save triggers 2-3 fs events (write, rename, metadata) — daemon fires <code>complete</code> multiple times.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Two mechanisms: (1) Lock flag in <code>daemon_state.json</code> — watcher skips all events when daemon's own lock is active. (2) Per-file 2-second debounce timer — new events for the same path reset the timer.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Zero feedback loops. One action per real file operation. 2s is long enough for editor write cycles, short enough to feel responsive.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">03</span>
+                <div class="decision-tags">
+                    <span class="tag tag-safety">Safety</span>
+                </div>
+            </div>
+            <h3>LLM-Written Gate Decisions Can Be Garbage</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Gate decision files are Markdown written by LLMs or humans. A naive parser could extract random text as a "decision" and cause undefined state transitions. Ukrainian headers, extra formatting, corrupted Markdown — all fool simple regex.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Two-strategy parsing (structured block within <code>## Decision</code>/<code>## Рішення</code> sections + line-level fallback). Extracted candidate is uppercased, stripped of non-alpha chars, then validated against a strict whitelist of valid transitions. Supports bilingual headers.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Even if regex matches garbage, the whitelist rejects anything that isn't a valid transition. Zero invalid gate decisions in production.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">04</span>
+                <div class="decision-tags">
+                    <span class="tag tag-quality">Quality</span>
+                </div>
+            </div>
+            <h3>AI Agents Rubber-Stamp Their Own Work</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>AI agents tend to say "everything looks good." When all 31 censure rules pass on first try, it's almost certainly rubber-stamped. The agent also gets stuck in loops: write plan → censure blocks on rule A3 → rewrite → same block → infinite loop.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Anti-sycophancy: if all rules PASS on first check, force a re-check on Architecture + Security blocks. Censure Block Tracker: per-rule limit (3 blocks → escalation), total limit (5 → JIDOKA WARNING), <code>skip_suggestion</code> flag tells agent to stop retrying the impossible fix.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Catches the "I agree with everything" failure mode. Catches when a rule is fundamentally unsatisfiable for a specific project. Agent stops burning cycles on impossible fixes.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">05</span>
+                <div class="decision-tags">
+                    <span class="tag tag-convergence">Convergence</span>
+                </div>
+            </div>
+            <h3>Projects Can Loop Forever</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Three infinite loop vectors: (1) Development→Validation→FAIL→Development repeats forever. (2) Done% fluctuates 73→74→73→74 — progress noise masks stagnation. (3) Edge case: alternating 72%↔78% passes stagnation check but never reaches threshold.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Three layers: (1) Circuit Breaker — max 3 validation attempts, then auto-KILL. (2) Stagnation Detection — if progress < ±2% over 2 consecutive cycles, escalate. (3) Hard Ceilings — 15 dev cycles, 3 validation attempts, 3 security cycles. Mathematical guarantee of termination.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Each layer catches what the previous misses. Hard ceilings = emergency brakes that should never fire in normal operation. System is guaranteed to converge.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">06</span>
+                <div class="decision-tags">
+                    <span class="tag tag-accuracy">Accuracy</span>
+                </div>
+            </div>
+            <h3>Timeouts Were Unreliable</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Code steps take 15-20 min, audits take 5-10 min, gate decisions can take hours. A single timeout fires too early on code or too late on audits. Also: <code>last_updated</code> resets on any state write — a 45-minute step shows 2 minutes elapsed because state was written 2 minutes ago.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Three timeout tiers (code: 30min, audit: 15min, gate: 60min) + 120min absolute limit. Per-step overrides (D5: 60min, D2: 20min). Separate <code>step_started_at</code> timestamp set only on step transitions — independent of <code>last_updated</code>.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Accurate duration tracking regardless of intermediate writes. Early warnings without false positives. 120min ceiling guarantees no step runs indefinitely.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">07</span>
+                <div class="decision-tags">
+                    <span class="tag tag-resilience">Resilience</span>
+                </div>
+            </div>
+            <h3>Transient Failures Shouldn't Stop the System</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Steps fail transiently (network timeout, file lock contention, temp compilation error). Without retry, every fluke requires human intervention. But unlimited retries loop forever on persistent errors.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Per-step retry counter, max 3 attempts. Success resets counter (prevents cross-failure accumulation). Failure at 3 → JIDOKA STOP + auto-created issue. Metrics collection is non-blocking — wrapped in try/catch everywhere, because observability must never affect correctness ("Iron Rule #5").</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>3 retries handles transient failures without looping. Every failure is documented via auto-issue. Metrics never crash the system — slightly malformed metrics > no metrics at all.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">08</span>
+                <div class="decision-tags">
+                    <span class="tag tag-intelligence">Intelligence</span>
+                </div>
+            </div>
+            <h3>Late-Stage Development Has Diminishing Returns</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>In early cycles, requiring 90% completion before validation is reasonable. But at cycle 8, waiting for 90% means the project loops forever chasing diminishing returns. Also: 98% done but can't validate because Docker isn't configured yet isn't a real blocker.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Phase-aware thresholds: early (cycles 1-3) = 90%, mid (4-6) = 80%, late (7+) = 75%. B2B projects use stricter values. Infrastructure vs code blocker classification — code-complete ≥90% + zero code partials → auto-VALIDATE regardless of infra status.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Prevents two failure modes at once: validating too early (insufficient work) and looping too long (diminishing returns). Infrastructure blockers don't penalize code-complete projects.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">09</span>
+                <div class="decision-tags">
+                    <span class="tag tag-architecture">Architecture</span>
+                </div>
+            </div>
+            <h3>Context Window Death Kills Multi-Day Projects</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>AI agents have limited context windows. Multi-day projects exceed them. When context resets — all state, progress, and decisions are lost. Building an API/database adds complexity and dependencies.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>All state lives in JSON files on disk. File system as communication protocol — agents create files, daemon detects them via <code>fs.watch</code> and classifies by path pattern. Zero external dependencies. Environment context injected into every CLI response (incl. Cyrillic command protection: agent typed <code>сcd</code> with Cyrillic 'с' instead of <code>cd</code>).</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Survives any crash, context reset, or token limit. Agent resumes from exact state. No API layer needed. Repetitive warnings prevent command mistakes regardless of context window size. Supply chain risk eliminated entirely.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">10</span>
+                <div class="decision-tags">
+                    <span class="tag tag-quality">Quality</span>
+                </div>
+            </div>
+            <h3>AI Generates Plans Without Checking Itself</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>Without automated review, AI agents: over-engineer (microservices for 2 tables), skip security (tokens in localStorage), future-proof ("prepare the ground for..."), ignore Docker persistence, skip real DB tests. Also: incomplete task specs mean the executing agent builds the wrong thing.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>31 censure rules in 5 categories (Architecture, Security, Persistence, Testing, B2B Readiness) with explicit violation criteria. Applied before code is written. 13 required task sections enforced structurally. B2B rules activate conditionally via detection regex. Censure history tracks per-rule violations across cycles.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>Plans validated before a single line of code is written. Task specs are structurally complete. History enables proactive warnings ("you violated A3 in last 3 cycles"). B2B projects get stricter thresholds automatically.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="decision-card">
+            <div class="decision-header">
+                <span class="decision-number">11</span>
+                <div class="decision-tags">
+                    <span class="tag tag-automation">Automation</span>
+                </div>
+            </div>
+            <h3>System Should Work Without VS Code</h3>
+            <div class="decision-body">
+                <div class="decision-problem">
+                    <span class="label-mini">PROBLEM</span>
+                    <p>The system normally runs through VS Code extension (Session Bridge). When VS Code crashes, or in CI/CD/headless environments, there's no way to trigger agent sessions.</p>
+                </div>
+                <div class="decision-solution">
+                    <span class="label-mini">DECISION</span>
+                    <p>Signal Poller: polls a signal file every 30 seconds. Grace period (5s) gives VS Code priority when both are active. Atomic lock creation prevents two pollers running simultaneously. Stale lock detection (5 min) auto-cleans crashed pollers.</p>
+                </div>
+                <div class="decision-result">
+                    <span class="label-mini">RESULT</span>
+                    <p>File-based signaling works everywhere — no server dependency. Graceful fallback from IDE to headless mode. Dead pollers can't permanently block the system.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Proof -->
+<section>
+    <span class="section-label">Proven Results</span>
+    <h2>Real-World Validation</h2>
+    <p class="lead">This isn't a concept — it's been used in production to build real software autonomously.</p>
+
+    <div class="proof-card">
+        <div class="proof-text">
+            <h3>BillingCore</h3>
+            <p>A complete SaaS billing platform built entirely by the orchestrator driving an AI agent. Multi-tenant architecture, Stripe integration, role-based access, full test suite — from zero to production deployment.</p>
+            <div class="proof-stack">
+                <span class="tech-tag">Fastify 4</span>
+                <span class="tech-tag">Prisma</span>
+                <span class="tech-tag">PostgreSQL</span>
+                <span class="tech-tag">Redis</span>
+                <span class="tech-tag">React 18</span>
+                <span class="tech-tag">TypeScript</span>
+                <span class="tech-tag">Docker</span>
+                <span class="tech-tag">Railway</span>
+            </div>
+        </div>
+        <div class="proof-metric">
+            <span class="big">12</span>
+            <span class="unit">hours</span>
+            <span class="desc">Zero to production</span>
+        </div>
+    </div>
+</section>
+
+<!-- Numbers -->
+<section>
+    <span class="section-label">By the Numbers</span>
+    <h2>System Specifications</h2>
+
+    <div class="numbers-bar">
+        <div class="num-item">
+            <span class="value v-accent">34</span>
+            <span class="label">Lifecycle Steps</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-accent">6</span>
+            <span class="label">Development Phases</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-accent">31</span>
+            <span class="label">Censure Rules</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-accent">7</span>
+            <span class="label">Precondition Types</span>
+        </div>
+    </div>
+    <div class="numbers-bar">
+        <div class="num-item">
+            <span class="value v-green">74</span>
+            <span class="label">TypeScript Files</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-green">9</span>
+            <span class="label">Test Suites</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-green">0</span>
+            <span class="label">NPM Dependencies</span>
+        </div>
+        <div class="num-item">
+            <span class="value v-green">5</span>
+            <span class="label">JIDOKA Criteria</span>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+    <h2>Interested in This Approach?</h2>
+    <p>I build AI-driven automation systems, full-stack web apps,<br>and custom integrations — fast and production-ready.</p>
+    <a href="https://github.com/globoohotron-rgb" class="cta-btn">View on GitHub →</a>
+</section>
+
+<footer>
+    <p>Built by Volodymyr · 2026</p>
+</footer>
+
+</body>
+</html>
